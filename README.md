@@ -52,10 +52,10 @@ This project mimics a real-world **Pharma Commercial Operations** workflow, movi
 ## Screenshots
 
 ### 1. The Manager Dashboard
-![Dashboard](dash.png)
+![Dashboard](/screenshots/dash.png)
 
 ### 2. The AI Email Generation
-![AI Agent](email.png)
+![AI Agent](/screenshots/email.png)
 
 ---
 
@@ -71,9 +71,9 @@ pip install -r requirements.txt
 ```
 3. **Run the ETL Pipeline**
 ```bash
-python run_etl.py
+python src/etl_engine.py
 ```
 4. **Launch the Dashboard**
 ```bash
-streamlit run app.py
+streamlit run src/app.py
 ```

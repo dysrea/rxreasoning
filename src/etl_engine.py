@@ -1,12 +1,15 @@
+import os
 import sqlite3
 import pandas as pd
 from datetime import datetime
 
-DB_NAME = 'warehouse.db'
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, '..', 'data', 'warehouse.db')
+
 MONTHLY_TARGET = 100000  # Per rep
 
 def extract_data():
-    conn = sqlite3.connect(DB_NAME)
+    conn = sqlite3.connect(DB_PATH)
     
     # Join Transactions (t) with Territory History (h)
     # matching the territory and ensuring the sale date falls 
@@ -72,7 +75,7 @@ def transform_data(df_raw):
 
 def load_data(df_final):
 
-    conn = sqlite3.connect(DB_NAME)
+    conn = sqlite3.connect(DB_PATH)
     
     # Append to fact table 
     df_final.to_sql('FACT_INCENTIVE', conn, if_exists='replace', index=False)
@@ -86,9 +89,11 @@ def load_data(df_final):
 # MAIN EXECUTION FLOW 
 if __name__ == "__main__":
     print("Starting ETL Pipeline...")
-    
-    raw_data = extract_data()
-    final_data = transform_data(raw_data)
-    load_data(final_data)
-    
-    print("ETL Completed.")
+    try:
+        raw_data = extract_data()
+        final_data = transform_data(raw_data)
+        load_data(final_data)
+        print("ETL Completed.")
+    except Exception as e:
+        print(f"Error: {e}")
+        print("Make sure 'warehouse.db' exists in the 'data/' folder.")

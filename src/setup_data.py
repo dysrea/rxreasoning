@@ -1,7 +1,14 @@
 import sqlite3
 import pandas as pd
+import os
 
-conn = sqlite3.connect('warehouse.db')
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# 2. Point to the data folder (up one level, then into data/)
+DATA_DIR = os.path.join(BASE_DIR, '..', 'data')
+# 3. Define the full path for the database
+DB_PATH = os.path.join(DATA_DIR, 'warehouse.db')
+
+conn = sqlite3.connect(DB_PATH)
 cursor = conn.cursor()
 
 print("Creating Tables...")
@@ -58,15 +65,23 @@ print("Tables Created.")
 # --- LOAD DATA FROM CSV ---
 print("Loading Data...")
 
-reps_df = pd.read_csv('Reps.csv')
-reps_df.to_sql('DIM_REP', conn, if_exists='replace', index=False)
+try:
+    reps_df = pd.read_csv(os.path.join(DATA_DIR, 'reps.csv'))
+    reps_df.to_sql('DIM_REP', conn, if_exists='replace', index=False)
 
-align_df = pd.read_csv('Territory_Alignment.csv')
-align_df.to_sql('DIM_TERRITORY_SCD', conn, if_exists='replace', index=False)
+    align_df = pd.read_csv(os.path.join(DATA_DIR, 'territory_alignment.csv'))
+    align_df.to_sql('DIM_TERRITORY_SCD', conn, if_exists='replace', index=False)
 
-trans_df = pd.read_csv('Transactions.csv')
-trans_df.to_sql('FACT_SALES', conn, if_exists='replace', index=False)
+    trans_df = pd.read_csv(os.path.join(DATA_DIR, 'transactions.csv'))
+    trans_df.to_sql('FACT_SALES', conn, if_exists='replace', index=False)
 
-print("Data Loaded Successfully!")
-conn.commit()
-conn.close()
+    print("Data Loaded Successfully!")
+    conn.commit()
+
+except FileNotFoundError as e:
+    print(f"\nERROR: Could not find a CSV file.")
+    print(f"Details: {e}")
+    print(f"Make sure your CSV files are inside: {DATA_DIR}")
+
+finally:
+    conn.close()

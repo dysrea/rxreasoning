@@ -4,13 +4,12 @@ import os
 from langchain_ollama import ChatOllama
 from langchain_core.prompts import PromptTemplate
 
-os.environ["OPENAI_API_KEY"] = "sk-..." 
-
-DB_NAME = 'warehouse.db'
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, '..', 'data', 'warehouse.db')
 
 def get_rep_performance(rep_id, month='2025-01'):
     
-    conn = sqlite3.connect(DB_NAME)
+    conn = sqlite3.connect(DB_PATH)
     
     # Fetch the calculated numbers
     query = f"""
@@ -79,7 +78,7 @@ def generate_coaching_email(rep_id):
 
 def list_all_reps():
    
-    conn = sqlite3.connect(DB_NAME)
+    conn = sqlite3.connect(DB_PATH)
     
     query = """
     SELECT r.Rep_ID, r.Name, f.Achievement_Pct 

@@ -1,13 +1,15 @@
 import streamlit as st
 import pandas as pd
 import sqlite3
-from ai_coach import generate_coaching_email
+from src.ai_agent import generate_coaching_email
+import os
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, '..', 'data', 'warehouse.db')
 st.set_page_config(page_title="RxReasoning Dashboard", layout="wide")
-DB_NAME = 'warehouse.db'
 
 def load_data():
-    conn = sqlite3.connect(DB_NAME)
+    conn = sqlite3.connect(DB_PATH)
     query = """
     SELECT 
         f.Rep_ID, 

@@ -1,0 +1,5 @@
+pandas
+streamlit
+langchain
+langchain-ollama
+python-dotenv
